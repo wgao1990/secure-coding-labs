@@ -1,22 +1,26 @@
-name: Lint Legacy Workflow
+name: Lint legacy-build.yml
 
 on:
   pull_request:
     paths:
       - '.github/workflows/legacy-build.yml'
+      - '.github/workflows/lint-legacy-build.yml'
   push:
     branches: [main]
     paths:
       - '.github/workflows/legacy-build.yml'
+      - '.github/workflows/lint-legacy-build.yml'
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
   lint:
+    name: Run actionlint and zizmor
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write # Required if uploading SARIF to GitHub Code Scanning
+      security-events: write # Required for zizmor to upload SARIF to the Security tab
 
     steps:
       - name: Checkout repository
@@ -27,9 +31,9 @@ jobs:
       - name: Run actionlint
         run: |
           bash <(curl -s https://githubusercontent.com)
-          ./actionlint .github/workflows/legacy-build.yml
+          ./actionlint -color .github/workflows/legacy-build.yml
 
       - name: Run zizmor
         uses: zizmorcore/zizmor-action@v0.8.1
         with:
-          inputs: .github/workflows/legacy-build.yml
+          targets: .github/workflows/legacy-build.yml
